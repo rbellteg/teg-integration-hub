@@ -7543,7 +7543,7 @@
   ];
   var BESPOKE = "Hartley Haulage TMS";
   var MEMBER_ID = "CX-48213";
-  var DEMO_LAST_ACTIVE = "30 Oct 2026, 09:41";
+  var DEMO_LAST_ACTIVE = "30 Oct 2026";
   var OTHER = "__other__";
   var NOT_LISTED = "__not_listed__";
   var SUPPORT_URL = "https://help.transportexchangegroup.com/hc/en-gb/requests/new";
@@ -7559,11 +7559,11 @@
     { icon: FileCheck2, lead: "Simplify compliance and paperwork.", body: "Proof of delivery and other required documents are captured and stored seamlessly, ready whenever you need them for invoicing, disputes, or audits." }
   ];
   var RESOURCES = [
-    { label: "API documentation", desc: "Developer documentation for building applications with the TEG Public API.", icon: FileText, href: "#" },
-    { label: "Setting up webhooks", desc: "Receive real-time updates on bookings, tracking and documents.", icon: Webhook, href: WEBHOOK_DOCS_URL },
-    { label: "Raise a support ticket", desc: "Get help from our team with your integration.", icon: LifeBuoy, href: SUPPORT_URL }
+    { label: "Getting Started", desc: "Learn why to integrate with TEG and what you can do with the API.", icon: FileCheck2, href: "https://docs.dev.transportexchangegroup.com/docs/getting-started" },
+    { label: "API References", desc: "Developer documentation for building applications with the TEG Public API.", icon: FileText, href: "https://docs.dev.transportexchangegroup.com/reference/overview-1" },
+    { label: "Help & Support", desc: "Troubleshooting guides and ways to get help with your integration.", icon: LifeBuoy, href: "https://docs.dev.transportexchangegroup.com/docs/troubleshooting" }
   ];
-  var fmt = (d) => d.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  var fmt = (d) => d.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   var newHub = () => ({
     provider: "",
     status: null,
@@ -7933,7 +7933,7 @@
     );
   }
   function HelpResources() {
-    return /* @__PURE__ */ import_react3.default.createElement("div", { style: { borderTop: "1px solid #F1F2F4", marginTop: 40, paddingTop: 22 } }, /* @__PURE__ */ import_react3.default.createElement("h3", { style: { fontSize: 20, fontWeight: 700, color: "#1F2937", margin: "0 0 14px" } }, "Help & Resources"), /* @__PURE__ */ import_react3.default.createElement("div", { style: { border: "1px solid #E5E7EB", borderRadius: 8, overflow: "hidden" } }, RESOURCES.map((r, i) => {
+    return /* @__PURE__ */ import_react3.default.createElement("div", { style: { borderTop: "1px solid #F1F2F4", marginTop: 40, paddingTop: 22 } }, /* @__PURE__ */ import_react3.default.createElement("h3", { style: { fontSize: 20, fontWeight: 700, color: "#1F2937", margin: "0 0 14px" } }, "Resources"), /* @__PURE__ */ import_react3.default.createElement("div", { style: { border: "1px solid #E5E7EB", borderRadius: 8, overflow: "hidden" } }, RESOURCES.map((r, i) => {
       const Icon2 = r.icon;
       const external = r.href && r.href !== "#";
       return /* @__PURE__ */ import_react3.default.createElement(
@@ -7957,6 +7957,7 @@
   function StatusLine({ hub }) {
     if (!hub.status) return null;
     const pending = hub.status === "pending";
+    if (!pending && !hub.lastActive) return null;
     return /* @__PURE__ */ import_react3.default.createElement("span", { style: { display: "inline-flex", alignItems: "center", gap: 14, flexWrap: "wrap" } }, /* @__PURE__ */ import_react3.default.createElement("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ import_react3.default.createElement(Circle, { size: 7, color: pending ? "#D97706" : "#16A34A", fill: pending ? "#D97706" : "#16A34A" }), pending ? /* @__PURE__ */ import_react3.default.createElement("span", { style: { fontSize: 12.5, color: "#6B7280", fontWeight: 600 } }, "Pending") : /* @__PURE__ */ import_react3.default.createElement("span", { style: { fontSize: 12.5, color: "#6B7280" } }, "Last active ", hub.lastActive)), pending && hub.lastActive && /* @__PURE__ */ import_react3.default.createElement("span", { style: { fontSize: 12.5, color: "#9CA3AF" } }, "Last active ", hub.lastActive));
   }
   function PendingBanner({ hub, basicAuth }) {
@@ -7978,6 +7979,7 @@
     const [detected, setDetected] = (0, import_react3.useState)("none");
     const [eligible, setEligible] = (0, import_react3.useState)(true);
     const [bespokeOk, setBespokeOk] = (0, import_react3.useState)(false);
+    const [lastUnknown, setLastUnknown] = (0, import_react3.useState)(false);
     const [extraProviders, setExtraProviders] = (0, import_react3.useState)([]);
     const [panelOpen, setPanelOpen] = (0, import_react3.useState)(true);
     const [mfaMethod, setMfaMethod] = (0, import_react3.useState)("app");
@@ -8066,7 +8068,7 @@
     }
     function doConfirmProvider(p) {
       addLog("record", `Audit: ${p} confirmed as TMS provider (no key, no email, connection unchanged)`);
-      setHub((h) => ({ ...h, provider: p, status: "active", pendingKind: null, everActive: true, lastActive: DEMO_LAST_ACTIVE }));
+      setHub((h) => ({ ...h, provider: p, status: "active", pendingKind: null, everActive: true, lastActive: lastUnknown ? "" : DEMO_LAST_ACTIVE }));
       openModal(null);
       setSelected("");
     }
@@ -8295,17 +8297,7 @@
       { id: "none", label: "No API usage detected (new integration)" },
       { id: "xapi", label: "X-API key detected (already integrated)" },
       { id: "basic", label: "Basic auth detected (already integrated)" }
-    ].map((o) => /* @__PURE__ */ import_react3.default.createElement("label", { key: o.id, style: { display: "flex", gap: 7, alignItems: "center", marginBottom: 4, cursor: "pointer" } }, /* @__PURE__ */ import_react3.default.createElement("input", { type: "radio", name: "detected", checked: detected === o.id, onChange: () => resetAll(o.id), style: { accentColor: "#111827" } }), o.label)), /* @__PURE__ */ import_react3.default.createElement("label", { style: { display: "flex", gap: 7, alignItems: "center", margin: "8px 0 4px", cursor: "pointer" } }, /* @__PURE__ */ import_react3.default.createElement("input", { type: "checkbox", checked: eligible, onChange: (e) => changeEligibility(e.target.checked), style: { accentColor: "#111827" } }), "Subscription includes TMS integration"), /* @__PURE__ */ import_react3.default.createElement("label", { style: { display: "flex", gap: 7, alignItems: "center", marginBottom: 10, cursor: "pointer" } }, /* @__PURE__ */ import_react3.default.createElement("input", { type: "checkbox", checked: bespokeOk, onChange: (e) => setBespokeOk(e.target.checked), style: { accentColor: "#111827" } }), "Bespoke provider approved for this member"), /* @__PURE__ */ import_react3.default.createElement("div", { style: { fontWeight: 700, margin: "10px 0 6px" } }, "Primary 2FA method"), [{ id: "app", label: "Authenticator app" }, { id: "sms", label: "SMS" }].map((o) => /* @__PURE__ */ import_react3.default.createElement("label", { key: o.id, style: { display: "flex", gap: 7, alignItems: "center", marginBottom: 4, cursor: "pointer" } }, /* @__PURE__ */ import_react3.default.createElement("input", { type: "radio", name: "mfaMethod", checked: mfaMethod === o.id, onChange: () => setMfaMethod(o.id), style: { accentColor: "#111827" } }), o.label)), /* @__PURE__ */ import_react3.default.createElement("div", { style: { fontWeight: 700, margin: "10px 0 6px" } }, "Simulate"), /* @__PURE__ */ import_react3.default.createElement("label", { style: { display: "flex", gap: 7, alignItems: "center", marginBottom: 6, cursor: "pointer" } }, /* @__PURE__ */ import_react3.default.createElement("input", { type: "checkbox", checked: noTwoFa, onChange: (e) => setNoTwoFa(e.target.checked), style: { accentColor: "#111827" } }), "User has no 2FA enrolled (proposed, OQ-36)"), /* @__PURE__ */ import_react3.default.createElement("label", { style: { display: "flex", gap: 7, alignItems: "center", marginBottom: 8, cursor: "pointer" } }, /* @__PURE__ */ import_react3.default.createElement("input", { type: "checkbox", checked: failNext, onChange: (e) => setFailNext(e.target.checked), style: { accentColor: "#111827" } }), "Next action fails (shows the error pop-up state)"), /* @__PURE__ */ import_react3.default.createElement("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" } }, /* @__PURE__ */ import_react3.default.createElement(Btn, { onClick: simTmsRequest, disabled: !hub.provider }, "TMS makes a request"), hasOpenRequest && /* @__PURE__ */ import_react3.default.createElement(Btn, { onClick: simApprove }, "BA approves request in DB"), hasOpenRequest && /* @__PURE__ */ import_react3.default.createElement(Btn, { onClick: simDecline }, "BA declines request in DB"), /* @__PURE__ */ import_react3.default.createElement(Btn, { onClick: () => resetAll(detected) }, "Reset")), /* @__PURE__ */ import_react3.default.createElement("div", { style: { fontWeight: 700, margin: "12px 0 6px", display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ import_react3.default.createElement(Mail, { size: 13 }), " Records (emails are on the email copy page)"), log.length === 0 ? /* @__PURE__ */ import_react3.default.createElement("div", { style: { color: "#9CA3AF" } }, "Nothing yet. Actions are recorded here; emails are not shown in this prototype.") : /* @__PURE__ */ import_react3.default.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 5 } }, log.map((m) => /* @__PURE__ */ import_react3.default.createElement("div", { key: m.id, style: { display: "flex", gap: 7, lineHeight: 1.4 } }, /* @__PURE__ */ import_react3.default.createElement("span", { style: {
-      flexShrink: 0,
-      fontSize: 10.5,
-      fontWeight: 700,
-      padding: "1px 6px",
-      borderRadius: 999,
-      height: "fit-content",
-      marginTop: 1,
-      background: m.kind === "email-ext" ? "#EFF6FF" : m.kind === "email-member" ? "#FFFBEB" : m.kind === "email-int" ? "#F3F4F6" : "#F0FDF4",
-      color: m.kind === "email-ext" ? "#2563EB" : m.kind === "email-member" ? "#92400E" : m.kind === "email-int" ? "#4B5563" : "#166534"
-    } }, m.kind === "email-ext" ? "To provider" : m.kind === "email-member" ? "To member" : m.kind === "email-int" ? "Internal" : "Record"), /* @__PURE__ */ import_react3.default.createElement("span", null, m.text)))))));
+    ].map((o) => /* @__PURE__ */ import_react3.default.createElement("label", { key: o.id, style: { display: "flex", gap: 7, alignItems: "center", marginBottom: 4, cursor: "pointer" } }, /* @__PURE__ */ import_react3.default.createElement("input", { type: "radio", name: "detected", checked: detected === o.id, onChange: () => resetAll(o.id), style: { accentColor: "#111827" } }), o.label)), /* @__PURE__ */ import_react3.default.createElement("label", { style: { display: "flex", gap: 7, alignItems: "center", margin: "8px 0 4px", cursor: "pointer" } }, /* @__PURE__ */ import_react3.default.createElement("input", { type: "checkbox", checked: eligible, onChange: (e) => changeEligibility(e.target.checked), style: { accentColor: "#111827" } }), "Subscription includes TMS integration"), /* @__PURE__ */ import_react3.default.createElement("label", { style: { display: "flex", gap: 7, alignItems: "center", marginBottom: 4, cursor: "pointer" } }, /* @__PURE__ */ import_react3.default.createElement("input", { type: "checkbox", checked: bespokeOk, onChange: (e) => setBespokeOk(e.target.checked), style: { accentColor: "#111827" } }), "Bespoke provider approved for this member"), /* @__PURE__ */ import_react3.default.createElement("label", { style: { display: "flex", gap: 7, alignItems: "center", marginBottom: 10, cursor: "pointer" } }, /* @__PURE__ */ import_react3.default.createElement("input", { type: "checkbox", checked: lastUnknown, onChange: (e) => setLastUnknown(e.target.checked), style: { accentColor: "#111827" } }), "Last active unknown (hidden when confirming a provider)"), /* @__PURE__ */ import_react3.default.createElement("div", { style: { fontWeight: 700, margin: "10px 0 6px" } }, "Primary 2FA method"), [{ id: "app", label: "Authenticator app" }, { id: "sms", label: "SMS" }].map((o) => /* @__PURE__ */ import_react3.default.createElement("label", { key: o.id, style: { display: "flex", gap: 7, alignItems: "center", marginBottom: 4, cursor: "pointer" } }, /* @__PURE__ */ import_react3.default.createElement("input", { type: "radio", name: "mfaMethod", checked: mfaMethod === o.id, onChange: () => setMfaMethod(o.id), style: { accentColor: "#111827" } }), o.label)), /* @__PURE__ */ import_react3.default.createElement("div", { style: { fontWeight: 700, margin: "10px 0 6px" } }, "Simulate"), /* @__PURE__ */ import_react3.default.createElement("label", { style: { display: "flex", gap: 7, alignItems: "center", marginBottom: 8, cursor: "pointer" } }, /* @__PURE__ */ import_react3.default.createElement("input", { type: "checkbox", checked: noTwoFa, onChange: (e) => setNoTwoFa(e.target.checked), style: { accentColor: "#111827" } }), "User has no 2FA enrolled (proposed, OQ-36)"), /* @__PURE__ */ import_react3.default.createElement("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" } }, /* @__PURE__ */ import_react3.default.createElement(Btn, { onClick: simTmsRequest, disabled: !hub.provider }, "TMS makes a request"), hasOpenRequest && /* @__PURE__ */ import_react3.default.createElement(Btn, { onClick: simApprove }, "BA approves request in DB"), hasOpenRequest && /* @__PURE__ */ import_react3.default.createElement(Btn, { onClick: simDecline }, "BA declines request in DB"), /* @__PURE__ */ import_react3.default.createElement(Btn, { onClick: () => resetAll(detected) }, "Reset")))));
   }
   (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ import_react3.default.createElement(App, null));
 })();
