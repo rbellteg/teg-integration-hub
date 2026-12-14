@@ -7703,16 +7703,16 @@
       /* @__PURE__ */ import_react3.default.createElement("p", { style: bodyText }, "Please check this is the TMS you use. To change it later, you", "\u2019", "ll need to switch provider, and we", "\u2019", "ll email the new provider a new API key.")
     );
   }
-  function RegenerateModal({ provider, onCancel, onConfirm }) {
+  function RegenerateModal({ provider, onCancel, onConfirm, basicAuth }) {
     return /* @__PURE__ */ import_react3.default.createElement(
       Modal,
       {
-        title: "Regenerate API key?",
+        title: basicAuth ? "Generate API key?" : "Regenerate API key?",
         onClose: onCancel,
         icon: /* @__PURE__ */ import_react3.default.createElement(IconCircle, { tone: "danger" }, /* @__PURE__ */ import_react3.default.createElement(TriangleAlert, { size: 17, color: "#DC2626" })),
-        footer: /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement(Btn, { onClick: onCancel }, "Cancel"), /* @__PURE__ */ import_react3.default.createElement(Primary, { onClick: onConfirm, style: { background: "#DC2626" } }, "Regenerate key"))
+        footer: /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement(Btn, { onClick: onCancel }, "Cancel"), /* @__PURE__ */ import_react3.default.createElement(Primary, { onClick: onConfirm, style: { background: "#DC2626" } }, basicAuth ? "Generate key" : "Regenerate key"))
       },
-      /* @__PURE__ */ import_react3.default.createElement("p", { style: bodyText }, "We", "\u2019", "ll email ", provider, " a secure link to a new API key. Your current key keeps working until ", provider, " starts using the new one, then it", "\u2019", "s replaced. If your key has been compromised, cancel and choose Disconnect instead.")
+      /* @__PURE__ */ import_react3.default.createElement("p", { style: bodyText }, basicAuth ? ["We", "\u2019", "ll email ", provider, " a secure link to a new API key. Your current integration keeps working until ", provider, " starts using the new key."] : ["We", "\u2019", "ll email ", provider, " a secure link to a new API key. Your current key keeps working until ", provider, " starts using the new one, then it", "\u2019", "s replaced. If your key has been compromised, cancel and choose Disconnect instead."].map((t, i) => import_react3.default.createElement(import_react3.default.Fragment, { key: i }, t)))
     );
   }
   function DisconnectModal({ provider, onCancel, onConfirm }) {
@@ -7786,7 +7786,7 @@
       /* @__PURE__ */ import_react3.default.createElement("p", { style: { margin: "8px 0 0", fontSize: 11.5, color: "#9CA3AF" } }, "(Prototype: any 6 digits work, except 000000, which is rejected. An expired code is also rejected.)")
     );
   }
-  function NoTwoFaModal({ onClose }) {
+  function NoTwoFaModal({ onClose, basicAuth }) {
     return /* @__PURE__ */ import_react3.default.createElement(
       Modal,
       {
@@ -7795,7 +7795,7 @@
         icon: /* @__PURE__ */ import_react3.default.createElement(IconCircle, { tone: "info" }, /* @__PURE__ */ import_react3.default.createElement(ShieldCheck, { size: 17, color: "#2563EB" })),
         footer: /* @__PURE__ */ import_react3.default.createElement(Primary, { onClick: onClose }, "Okay")
       },
-      /* @__PURE__ */ import_react3.default.createElement("p", { style: bodyText }, "Regenerating a key, switching provider and disconnecting need two-factor authentication. Set up 2FA on the TEG platform, then try again."),
+      /* @__PURE__ */ import_react3.default.createElement("p", { style: bodyText }, basicAuth ? "Generating a key and switching provider need two-factor authentication. Set up 2FA on the TEG platform, then try again." : "Regenerating a key, switching provider and disconnecting need two-factor authentication. Set up 2FA on the TEG platform, then try again."),
       /* @__PURE__ */ import_react3.default.createElement("p", { style: { margin: "10px 0 0", fontSize: 12 } }, /* @__PURE__ */ import_react3.default.createElement("a", { href: TWOFA_HELP_URL, target: "_blank", rel: "noopener noreferrer", style: { color: "#2563EB" } }, "Learn more about 2FA on the TEG platform here.")),
       /* @__PURE__ */ import_react3.default.createElement("p", { style: { margin: "8px 0 0", fontSize: 11.5, color: "#9CA3AF" } }, "(Prototype: proposed wording, pending decision OQ-36.)"),
       /* @__PURE__ */ import_react3.default.createElement("p", { style: { margin: "8px 0 0", fontSize: 11.5, color: "#9CA3AF", lineHeight: 1.5 } }, "(Prototype note: this should match the existing process for users without 2FA on high-risk actions, which may allow the user to skip this step in some instances. See current platform behaviour.)")
@@ -7832,7 +7832,7 @@
           disabledExtra: requestBlocked
         }
       ),
-      sel && /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("div", { style: { marginTop: 14, background: "#FFFBEB", border: "1px solid #FDE68A", borderRadius: 6, padding: "10px 12px", fontSize: 12.5, color: "#92400E", lineHeight: 1.5 } }, current, " keeps working until ", sel, " makes its first request with the new key. We", "\u2019", "ll email ", sel, " a secure link to your new API key, and let ", current, " know once their key has been replaced."), /* @__PURE__ */ import_react3.default.createElement(CheckRow, { checked: ok, onChange: setOk }, "I already use ", sel, "\u2019", "s TMS and have given them my member ID (", MEMBER_ID, ")."))
+      sel && /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("div", { style: { marginTop: 14, background: "#FFFBEB", border: "1px solid #FDE68A", borderRadius: 6, padding: "10px 12px", fontSize: 12.5, color: "#92400E", lineHeight: 1.5 } }, current, " keeps working until ", sel, " makes its first request with the new key. We", "\u2019", "ll email ", sel, " a secure link to your new API key, and let ", current, " know once their integration has been replaced."), /* @__PURE__ */ import_react3.default.createElement(CheckRow, { checked: ok, onChange: setOk }, "I already use ", sel, "\u2019", "s TMS and have given them my member ID (", MEMBER_ID, ")."))
     );
   }
   function RequestModal({ variant, listed, existing, onClose, onPickListed, onSubmit, busy, error }) {
@@ -7972,7 +7972,7 @@
     if (hub.pendingKind === "reset")
       return /* @__PURE__ */ import_react3.default.createElement(Banner, { title: `New API key link sent to ${p}` }, "We", "\u2019", "ve emailed ", p, " a secure link to your new API key. Your current key keeps working until ", p, " starts using the new one, then it", "\u2019", "s replaced.");
     if (hub.pendingKind === "switch")
-      return /* @__PURE__ */ import_react3.default.createElement(Banner, { title: `Secure link sent to ${p}` }, "We", "\u2019", "ve emailed ", p, " a secure link to your new API key. ", prev, " keeps working until ", p, " makes its first request; we", "\u2019", "ll then let ", prev, " know their key has been replaced.");
+      return /* @__PURE__ */ import_react3.default.createElement(Banner, { title: `Secure link sent to ${p}` }, "We", "\u2019", "ve emailed ", p, " a secure link to your new API key. ", prev, " keeps working until ", p, " makes its first request; we", "\u2019", "ll then let ", prev, basicAuth ? " know their integration has been replaced." : " know their key has been replaced.");
     return /* @__PURE__ */ import_react3.default.createElement(Banner, { title: `Secure link sent to ${p}` }, "We", "\u2019", "ve emailed ", p, " a secure link to a new API key. Your current connection keeps working until ", p, " starts using the new key.");
   }
   function App() {
@@ -8244,7 +8244,7 @@
         onClick: () => openModal({ type: "switch", preselect: hub.availableToSwitch })
       },
       "Switch provider"
-    ), /* @__PURE__ */ import_react3.default.createElement(LinkBtn, { onClick: () => openModal({ type: "disconnect" }) }, "Disconnect"))), /* @__PURE__ */ import_react3.default.createElement("div", { style: { margin: "2px 0 18px" } }, /* @__PURE__ */ import_react3.default.createElement(StatusLine, { hub })), hub.status === "pending" && /* @__PURE__ */ import_react3.default.createElement(PendingBanner, { hub, basicAuth: detected === "basic" }), availableBanner, reqBanner, /* @__PURE__ */ import_react3.default.createElement(Btn, { icon: /* @__PURE__ */ import_react3.default.createElement(RefreshCw, { size: 13 }), onClick: () => openModal({ type: "reset" }) }, "Regenerate API key")), /* @__PURE__ */ import_react3.default.createElement(HelpResources, null)))), modal?.type === "integrate" && /* @__PURE__ */ import_react3.default.createElement(IntegrateModal, { provider: modal.provider, ...sharedUi, onCancel: () => openModal(null), onConfirm: () => run(() => doGetStarted(modal.provider)) }), modal?.type === "confirm-provider" && /* @__PURE__ */ import_react3.default.createElement(ConfirmProviderModal, { provider: modal.provider, ...sharedUi, onCancel: () => openModal(null), onConfirm: () => run(() => doConfirmProvider(modal.provider)) }), modal?.type === "reset" && /* @__PURE__ */ import_react3.default.createElement(RegenerateModal, { provider: hub.provider, onCancel: () => openModal(null), onConfirm: () => askMfa("Regenerating your API key", doRegenerate) }), modal?.type === "disconnect" && /* @__PURE__ */ import_react3.default.createElement(DisconnectModal, { provider: hub.provider, onCancel: () => openModal(null), onConfirm: () => askMfa("Disconnecting", doDisconnect) }), modal?.type === "switch" && /* @__PURE__ */ import_react3.default.createElement(
+    ), /* @__PURE__ */ detected !== "basic" && /* @__PURE__ */ import_react3.default.createElement(LinkBtn, { onClick: () => openModal({ type: "disconnect" }) }, "Disconnect"))), /* @__PURE__ */ import_react3.default.createElement("div", { style: { margin: "2px 0 18px" } }, /* @__PURE__ */ import_react3.default.createElement(StatusLine, { hub })), hub.status === "pending" && /* @__PURE__ */ import_react3.default.createElement(PendingBanner, { hub, basicAuth: detected === "basic" }), availableBanner, reqBanner, /* @__PURE__ */ import_react3.default.createElement(Btn, { icon: /* @__PURE__ */ import_react3.default.createElement(RefreshCw, { size: 13 }), onClick: () => openModal({ type: "reset" }) }, detected === "basic" ? "Generate API key" : "Regenerate API key")), /* @__PURE__ */ import_react3.default.createElement(HelpResources, null)))), modal?.type === "integrate" && /* @__PURE__ */ import_react3.default.createElement(IntegrateModal, { provider: modal.provider, ...sharedUi, onCancel: () => openModal(null), onConfirm: () => run(() => doGetStarted(modal.provider)) }), modal?.type === "confirm-provider" && /* @__PURE__ */ import_react3.default.createElement(ConfirmProviderModal, { provider: modal.provider, ...sharedUi, onCancel: () => openModal(null), onConfirm: () => run(() => doConfirmProvider(modal.provider)) }), modal?.type === "reset" && /* @__PURE__ */ import_react3.default.createElement(RegenerateModal, { provider: hub.provider, basicAuth: detected === "basic", onCancel: () => openModal(null), onConfirm: () => askMfa(detected === "basic" ? "Generating your API key" : "Regenerating your API key", doRegenerate) }), modal?.type === "disconnect" && /* @__PURE__ */ import_react3.default.createElement(DisconnectModal, { provider: hub.provider, onCancel: () => openModal(null), onConfirm: () => askMfa("Disconnecting", doDisconnect) }), modal?.type === "switch" && /* @__PURE__ */ import_react3.default.createElement(
       SwitchModal,
       {
         current: hub.provider,
@@ -8256,7 +8256,7 @@
         onNotListed: () => openModal({ type: "request", variant: "switch" }),
         onSend: (p) => askMfa("Switching provider", () => doSwitch(p))
       }
-    ), modal?.type === "no2fa" && /* @__PURE__ */ import_react3.default.createElement(NoTwoFaModal, { onClose: () => openModal(null) }), modal?.type === "mfa" && /* @__PURE__ */ import_react3.default.createElement(
+    ), modal?.type === "no2fa" && /* @__PURE__ */ import_react3.default.createElement(NoTwoFaModal, { onClose: () => openModal(null), basicAuth: detected === "basic" }), modal?.type === "mfa" && /* @__PURE__ */ import_react3.default.createElement(
       MfaModal,
       {
         method: mfaMethod,
